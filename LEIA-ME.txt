@@ -1,0 +1,15 @@
+CLIMANOW FLASK - CLIMA ATUAL E PREVISAO REAL
+
+1. Extraia o ZIP e abra o PowerShell na pasta climanow_flask (onde esta app.py).
+2. Crie o ambiente virtual: py -m venv .venv
+3. Instale as dependencias: .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+4. Execute: .\.venv\Scripts\python.exe app.py
+5. Abra: http://127.0.0.1:5000
+
+Se pip nao estiver disponivel, use:
+uv pip install --python .\.venv\Scripts\python.exe -r requirements.txt
+
+A aplicacao consulta https://api.open-meteo.com/v1/forecast quando a pagina abre.
+Precisa de internet. Se a API falhar, exibe uma mensagem em vez de inventar valores.
+Os dados atuais sao estimativas de modelos, nao observacoes diretas de uma estacao.
+Uso da API gratuita sujeito aos termos da Open-Meteo, especialmente uso comercial.

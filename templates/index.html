@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClimaNow | Previsão do Tempo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      color: white;
+      background: linear-gradient(135deg, #111b45, #273b80, #6949a8);
+      padding: 30px;
+    }
+    .container { max-width: 1100px; margin: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+    .logo { font-size: 28px; font-weight: bold; }
+    .logo span { color: #8fe6ff; }
+    .badge { background: rgba(255,255,255,0.15); padding: 12px 20px; border-radius: 30px; }
+    .hero { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; margin: 65px 0; }
+    .cidade { font-size: 22px; opacity: 0.85; }
+    .temperatura { font-size: clamp(75px, 15vw, 140px); font-weight: 800; letter-spacing: -5px; }
+    .descricao { font-size: 27px; margin-bottom: 12px; }
+    .sensacao { opacity: 0.75; }
+    .sol { font-size: clamp(90px, 20vw, 180px); animation: flutuar 4s ease-in-out infinite; filter: drop-shadow(0 0 35px #ffd36a); }
+    @keyframes flutuar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+    .glass { background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.2); border-radius: 22px; padding: 25px; backdrop-filter: blur(15px); transition: transform 0.3s, background 0.3s; }
+    .glass:hover { transform: translateY(-6px); background: rgba(255,255,255,0.18); }
+    .informacoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .info-icon { font-size: 30px; }
+    .info-valor { font-size: 30px; font-weight: bold; margin: 15px 0 5px; }
+    .info-label { opacity: 0.75; }
+    h2 { margin: 45px 0 20px; }
+    .previsao { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; }
+    .dia { text-align: center; }
+    .horas { display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px; }
+    .dia-icon { font-size: 40px; margin: 20px 0; }
+    .dia-temp { font-size: 24px; font-weight: bold; }
+    footer { text-align: center; margin-top: 55px; opacity: 0.6; font-size: 13px; }
+    @media (max-width: 700px) {
+      body { padding: 20px; }
+      .hero { margin: 45px 0; }
+      .informacoes { grid-template-columns: 1fr; }
+      .previsao { grid-template-columns: repeat(2, 1fr); }
+      .glass { padding: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sol { animation: none; }
+      .glass { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">🌤️ Clima<span>Now</span></div>
+      <div class="badge">● Painel meteorológico</div>
+    </header>
+    <form action="/" method="get" style="display:flex;gap:10px;margin-top:35px;flex-wrap:wrap">
+      <label for="cidade" style="width:100%">🔎 Buscar cidade</label>
+      <input id="cidade" name="cidade" value="{{ busca }}" placeholder="Ex.: Cuiabá, São Paulo, Lisboa" required minlength="2" maxlength="100" style="flex:1;min-width:200px;padding:13px;border:0;border-radius:12px;font:inherit">
+      <button type="submit" style="padding:13px 22px;border:0;border-radius:12px;background:#8fe6ff;color:#111b45;font-weight:bold;cursor:pointer">Buscar</button>
+      <a href="/" style="padding:13px;color:#fff">Várzea Grande</a>
+    </form>
+    {% if resultados and not clima and not erro %}
+      <section class="glass" style="margin-top:20px"><h2 style="margin:0 0 15px">Selecione a cidade</h2>
+      {% for local in resultados %}
+        <p style="margin:12px 0"><a style="color:#8fe6ff" href="/?cidade={{ busca|urlencode }}&local={{ loop.index0 }}">{{ local.name }}, {{ local.admin1 or '' }} · {{ local.country or '' }}</a></p>
+      {% endfor %}</section>
+    {% endif %}
+    {% if erro %}<div class="glass" role="alert" style="margin-top:25px">{{ erro }}</div>{% elif clima %}
+    <section class="hero">
+      <div>
+        <div class="cidade">📍 {{ clima.cidade }}</div>
+        <div class="temperatura">{{ clima.temperatura }}°</div>
+        <div class="descricao">{{ clima.descricao }}</div>
+        <div class="sensacao">Sensação térmica de {{ clima.sensacao }}°C</div>
+      </div>
+      <div class="sol">{{ clima.icone }}</div>
+    </section>
+    <section class="informacoes">
+      <div class="glass"><div class="info-icon">💧</div><div class="info-valor">{{ clima.umidade }}%</div><div class="info-label">Umidade do ar</div></div>
+      <div class="glass"><div class="info-icon">💨</div><div class="info-valor">{{ clima.vento }} km/h</div><div class="info-label">Velocidade do vento</div></div>
+      <div class="glass"><div class="info-icon">🌡️</div><div class="info-valor">{{ clima.sensacao }}°C</div><div class="info-label">Sensação térmica</div></div>
+    </section>
+    <h2>🕒 Previsão por hora (próximas 24 horas)</h2>
+    <section class="horas" aria-label="Previsão horária">
+      {% for hora in horas %}<div class="glass dia"><p>{{ hora.hora }}</p><div class="dia-icon">{{ hora.icone }}</div><div class="dia-temp">{{ hora.temperatura }}°C</div><p>🌧️ {{ hora.chuva }}% de chuva</p></div>{% endfor %}
+    </section>
+    <h2>📅 Previsão dos próximos dias</h2>
+    <section class="previsao">
+      {% for dia in previsao %}
+      <div class="glass dia"><p>{{ dia.dia }}</p><div class="dia-icon">{{ dia.icone }}</div><div class="dia-temp">{{ dia.temperatura }}°</div></div>
+      {% endfor %}
+    </section>
+    <p style="margin-top:22px;opacity:.8;font-size:13px">Dados meteorológicos referentes a: {{ clima.atualizado }} ({{ clima.fuso }}). Consulta realizada em: {{ clima.consulta }} (horário do servidor). Condições atuais estimadas por modelos meteorológicos.</p>
+    {% endif %}
+    <footer>Atualize a página para consultar novamente. | ClimaNow | Dados: <a style="color:#8fe6ff" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></footer>
+  </div>
+</body>
+</html>
